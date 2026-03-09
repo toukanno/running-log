@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ランニングログ</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+header{padding:2rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,#1a0a0a,#0f172a)}
+h1{font-size:1.8rem;margin-bottom:.4rem}
+.sub{color:#94a3b8;font-size:.9rem}
+main{max-width:700px;margin:2rem auto;padding:0 1.5rem}
+.panel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}
+h2{color:#ef4444;margin-bottom:1rem;font-size:1.05rem}
+.btn{padding:.7rem 1.5rem;background:#ef4444;border:none;border-radius:6px;color:#000;cursor:pointer;font-size:.9rem;font-family:inherit;font-weight:700;margin:.3rem;transition:opacity .2s}
+.btn:hover{opacity:.8}
+input,select,textarea{width:100%;padding:.7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#e2e8f0;font-family:inherit;font-size:.9rem;margin:.3rem 0}
+input:focus,select:focus{outline:none;border-color:#ef4444}
+.big-num{font-size:2.5rem;font-weight:900;color:#ef4444;text-align:center}
+label{font-size:.85rem;color:#94a3b8}
+</style></head><body>
+<header><h1>🏃 ランニングログ</h1><p class="sub">ランニングの距離・タイムを記録して成長を可視化</p></header>
+<main><div class="panel">
+<h2>ランニングを記録</h2>
+<label>距離 (km)</label><input type="number" id="dist" placeholder="5.0" step="0.1">
+<label>タイム（分）</label><input type="number" id="time_m" placeholder="30">
+<label>日付</label><input type="date" id="date">
+<button class="btn" onclick="save()" style="width:100%;margin-top:.5rem">記録する</button>
+</div>
+<div class="panel">
+<h2>ランニングログ</h2>
+<div id="logs" style="display:flex;flex-direction:column;gap:.5rem;max-height:350px;overflow-y:auto"></div>
+<div id="summary" style="margin-top:1rem;padding:.8rem;background:rgba(239,68,68,.05);border-radius:6px;font-size:.85rem;color:#94a3b8"></div>
+</div></main>
+<script>
+function save(){
+  const dist=parseFloat(document.getElementById("dist").value);
+  const tm=parseInt(document.getElementById("time_m").value);
+  const date=document.getElementById("date").value||new Date().toISOString().slice(0,10);
+  if(!dist||!tm){alert("距離とタイムを入力してください");return;}
+  const pace=(tm/dist).toFixed(1);
+  const rec={date,dist,time:tm,pace};
+  const logs=JSON.parse(localStorage.getItem("runningLog")||"[]");
+  logs.unshift(rec);if(logs.length>50)logs.pop();
+  localStorage.setItem("runningLog",JSON.stringify(logs));
+  render();
+}
+function render(){
+  const logs=JSON.parse(localStorage.getItem("runningLog")||"[]");
+  document.getElementById("logs").innerHTML=logs.length?logs.map(r=>
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem;background:rgba(255,255,255,.03);border-radius:6px;font-size:.85rem">'+
+    '<span style="color:#94a3b8">'+r.date+'</span>'+
+    '<span style="font-weight:700;color:#ef4444">'+r.dist+'km</span>'+
+    '<span>'+r.time+'分</span>'+
+    '<span style="color:#94a3b8">'+r.pace+' min/km</span></div>'
+  ).join(""):'<div style="color:#475569;font-size:.85rem">まだ記録がありません</div>';
+  if(logs.length>0){
+    const total=(logs.reduce((s,r)=>s+r.dist,0)).toFixed(1);
+    const runs=logs.length;
+    document.getElementById("summary").textContent="累計 "+total+"km / "+runs+"回 ランニング！";
+  }
+}
+render();</script>
+</body></html>
