@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結するランニングログアプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/running-log/
+
+## ライセンス
+
+[MIT License](LICENSE)
